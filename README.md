@@ -2,6 +2,10 @@
 
 ## Project Overview
 
+
+<img width="1302" height="926" alt="Customer Churn Prediction   AI Analytics Dashboard" src="https://github.com/user-attachments/assets/7232509d-67b2-4853-9e05-e6767f1ce347" />
+
+
 An end-to-end customer churn prediction and analytics platform built using Databricks, PySpark, Delta Lake, Machine Learning, MLflow and SHAP.
 
 The project uses the IBM Telco Customer Churn dataset to identify customers who are likely to discontinue their telecommunications services.
