@@ -1,0 +1,641 @@
+{
+  "datasets": [
+    {
+      "name": "274e0954",
+      "displayName": "Customer overview",
+      "queryLines": [
+        "SELECT\r\n",
+        "    COUNT(*) AS total_customers,\r\n",
+        "    SUM(Churn) AS churned_customers,\r\n",
+        "    ROUND(AVG(Churn) * 100, 2) AS churn_rate,\r\n",
+        "    ROUND(AVG(MonthlyCharges), 2) AS avg_monthly_charges,\r\n",
+        "    ROUND(AVG(tenure), 2) AS avg_tenure\r\n",
+        "FROM customer_churn.gold.customer_features;"
+      ]
+    },
+    {
+      "name": "d615c39d",
+      "displayName": "Churn risk distribution",
+      "queryLines": [
+        "SELECT\r\n",
+        "    risk_level,\r\n",
+        "    COUNT(*) AS customer_count\r\n",
+        "FROM customer_churn.gold.customer_churn_predictions\r\n",
+        "GROUP BY risk_level;"
+      ]
+    },
+    {
+      "name": "56e4a231",
+      "displayName": "Churn by contract",
+      "queryLines": [
+        "SELECT\r\n",
+        "    Contract,\r\n",
+        "    COUNT(*) AS total_customers,\r\n",
+        "    SUM(Churn) AS churned_customers,\r\n",
+        "    ROUND(AVG(Churn) * 100, 2) AS churn_rate\r\n",
+        "FROM customer_churn.gold.customer_features\r\n",
+        "GROUP BY Contract\r\n",
+        "ORDER BY churn_rate DESC;"
+      ]
+    },
+    {
+      "name": "b6f412b5",
+      "displayName": "model_performance",
+      "queryLines": [
+        "SELECT\r\n",
+        "    model,\r\n",
+        "    accuracy,\r\n",
+        "    precision,\r\n",
+        "    recall,\r\n",
+        "    f1_score,\r\n",
+        "    roc_auc\r\n",
+        "FROM customer_churn.gold.model_evaluation_results\r\n",
+        "ORDER BY roc_auc DESC;"
+      ]
+    },
+    {
+      "name": "87f5477a",
+      "displayName": "Highest-risk customers",
+      "queryLines": [
+        "SELECT\r\n",
+        "    customerID,\r\n",
+        "    ROUND(churn_probability * 100, 2) AS churn_probability,\r\n",
+        "    risk_level\r\n",
+        "FROM customer_churn.gold.customer_churn_predictions\r\n",
+        "ORDER BY churn_probability DESC\r\n",
+        "LIMIT 20;"
+      ]
+    },
+    {
+      "name": "9ab17c97",
+      "displayName": "Retention recommendations",
+      "queryLines": [
+        "SELECT\r\n",
+        "    customerID,\r\n",
+        "    feature,\r\n",
+        "    recommendation,\r\n",
+        "    ROUND(churn_probability * 100, 2) AS churn_probability,\r\n",
+        "    risk_level\r\n",
+        "FROM customer_churn.gold.customer_retention_recommendations\r\n",
+        "ORDER BY churn_probability DESC;"
+      ]
+    },
+    {
+      "name": "bd014d45",
+      "displayName": "SHAP explanations",
+      "queryLines": [
+        "SELECT\r\n",
+        "    feature,\r\n",
+        "    shap_value\r\n",
+        "FROM customer_churn.gold.customer_churn_explanations\r\n",
+        "ORDER BY ABS(shap_value) DESC;\r\n"
+      ]
+    },
+    {
+      "name": "0187c9ce",
+      "displayName": "Churn by monthly charges",
+      "queryLines": [
+        ""
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "3dcac1ed",
+      "displayName": "Customer Churn Prediction & AI Analytics Dashboard",
+      "layout": [
+        {
+          "widget": {
+            "name": "045cd1da",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "<span style=\"text-align:center;display:block\"><span style=\"font-size: 24px;\">Customer Churn Prediction & AI Analytics Dashboard</span></span>"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "total-customers",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "274e0954",
+                  "fields": [
+                    {
+                      "name": "sum(total_customers)",
+                      "expression": "SUM(`total_customers`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block;\">**Total Customers**</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_customers)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "churned-customers",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "274e0954",
+                  "fields": [
+                    {
+                      "name": "sum(churned_customers)",
+                      "expression": "SUM(`churned_customers`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block;\">Churned Customers</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(churned_customers)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 1,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "customer-churn-risk-distribution",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "d615c39d",
+                  "fields": [
+                    {
+                      "name": "customer_count",
+                      "expression": "`customer_count`"
+                    },
+                    {
+                      "name": "risk_level",
+                      "expression": "`risk_level`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block;\">Customer Churn Risk Distribution</span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "customer_count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "risk_level",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "churn-rate-contract-type",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "56e4a231",
+                  "fields": [
+                    {
+                      "name": "Contract",
+                      "expression": "`Contract`"
+                    },
+                    {
+                      "name": "sum(churn_rate)",
+                      "expression": "SUM(`churn_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block;\">Churn Rate by Contract Type</span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "Contract",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(churn_rate)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "machine-learning-model-performance",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b6f412b5",
+                  "fields": [
+                    {
+                      "name": "model",
+                      "expression": "`model`"
+                    },
+                    {
+                      "name": "accuracy",
+                      "expression": "`accuracy`"
+                    },
+                    {
+                      "name": "precision",
+                      "expression": "`precision`"
+                    },
+                    {
+                      "name": "recall",
+                      "expression": "`recall`"
+                    },
+                    {
+                      "name": "f1_score",
+                      "expression": "`f1_score`"
+                    },
+                    {
+                      "name": "roc_auc",
+                      "expression": "`roc_auc`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block;\">Machine Learning Model Performance</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "model"
+                  },
+                  {
+                    "fieldName": "accuracy"
+                  },
+                  {
+                    "fieldName": "precision"
+                  },
+                  {
+                    "fieldName": "recall"
+                  },
+                  {
+                    "fieldName": "f1_score"
+                  },
+                  {
+                    "fieldName": "roc_auc"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "top-20-highest-risk-customers",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "87f5477a",
+                  "fields": [
+                    {
+                      "name": "customerID",
+                      "expression": "`customerID`"
+                    },
+                    {
+                      "name": "risk_level",
+                      "expression": "`risk_level`"
+                    },
+                    {
+                      "name": "churn_probability",
+                      "expression": "`churn_probability`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "`churn_probability`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block;\">Top 20 Highest-Risk Customers</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "rowsPerPage": 20,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "customerID"
+                  },
+                  {
+                    "fieldName": "risk_level"
+                  },
+                  {
+                    "fieldName": "churn_probability",
+                    "contentAlignment": "left"
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column",
+                    "field": {
+                      "index": 2
+                    }
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 16,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "3ae9a161",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "9ab17c97",
+                  "fields": [
+                    {
+                      "name": "customerID",
+                      "expression": "`customerID`"
+                    },
+                    {
+                      "name": "feature",
+                      "expression": "`feature`"
+                    },
+                    {
+                      "name": "recommendation",
+                      "expression": "`recommendation`"
+                    },
+                    {
+                      "name": "churn_probability",
+                      "expression": "`churn_probability`"
+                    },
+                    {
+                      "name": "risk_level",
+                      "expression": "`risk_level`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "customerID"
+                  },
+                  {
+                    "fieldName": "feature"
+                  },
+                  {
+                    "fieldName": "recommendation"
+                  },
+                  {
+                    "fieldName": "churn_probability"
+                  },
+                  {
+                    "fieldName": "risk_level"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 12,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "factors-influencing-customer-churn-prediction",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "bd014d45",
+                  "fields": [
+                    {
+                      "name": "sum(shap_value)",
+                      "expression": "SUM(`shap_value`)"
+                    },
+                    {
+                      "name": "feature",
+                      "expression": "`feature`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block;\">Factors Influencing Customer Churn Prediction</span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(shap_value)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "feature",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 16,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
